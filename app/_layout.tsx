@@ -1,18 +1,36 @@
-import { Stack } from "expo-router";
+import { Stack, useRouter, useSegments } from "expo-router";
+import { useEffect } from "react";
+import { AuthProvider, useAuth } from "../lib/auth-context";
+
+function RouteGuard({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const { user, isLoadingUser } = useAuth();
+  const segments = useSegments();
+
+  useEffect(() => {
+    //If the user is at auth.tsx, segments =  might look like: ['auth'].
+    const inAuthGroup = segments[0] === "auth";
+
+    if (!user && !inAuthGroup && !isLoadingUser) {
+      router.replace("/auth");
+    } else if (user && inAuthGroup && !isLoadingUser) {
+      router.replace("/");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, segments]);
+
+  return <>{children}</>;
+}
 
 export default function RootLayout() {
-  // Replace with your actual auth logic
-  const isAuth = false;
-
   return (
-    <Stack>
-      <Stack.Protected guard={isAuth}>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-      </Stack.Protected>
-
-      <Stack.Protected guard={!isAuth}>
-        <Stack.Screen name="auth" options={{ title: "Authentication" }} />
-      </Stack.Protected>
-    </Stack>
+    <AuthProvider>
+      <RouteGuard>
+        <Stack>
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="auth" options={{ title: "Authentication" }} />
+        </Stack>
+      </RouteGuard>
+    </AuthProvider>
   );
 }
