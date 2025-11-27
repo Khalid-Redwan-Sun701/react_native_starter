@@ -41,6 +41,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     // Sign up logic
     try {
       await account.create(ID.unique(), email, password);
+      // Automatically sign in the user after successful sign up
       await signIn(email, password);
       return null;
     } catch (error) {
