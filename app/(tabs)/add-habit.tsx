@@ -25,7 +25,6 @@ export default function AddHabitScreen() {
   const theme = useTheme();
 
   const handleSubmit = async () => {
-    
     if (!user) return;
 
     try {
@@ -39,7 +38,7 @@ export default function AddHabitScreen() {
           description,
           frequency,
           streak_count: 0,
-          last_completed: new Date().toISOString(),
+          last_completed: new Date(0).toISOString(),
           created_at: new Date().toISOString(),
         }
       );
